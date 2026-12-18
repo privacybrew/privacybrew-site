@@ -49,7 +49,7 @@
       <a class="legal-back" href="/">← PrivacyBrew</a>
       <h1>Privacy Policy</h1>
       <div class="legal-meta">
-        <div><strong>Effective date:</strong> November 9, 2026</div>
+        <div><strong>Effective date:</strong> December 17, 2026</div>
         <div><strong>App:</strong> PrivacyBrew (package <code>com.brewlabs.privacybrew</code>)</div>
         <div><strong>Developer:</strong> BrewLabs</div>
         <div><strong>Contact:</strong> <a href="mailto:privacybrew@protonmail.com">privacybrew@protonmail.com</a></div>
@@ -122,6 +122,15 @@
       <p>The <strong>privacy quiz</strong> reads many of the same settings and
       the date of your last security update. The quiz state item below shows
       the little that it keeps.</p>
+      <p><strong>Apps you may not need:</strong> PrivacyBrew can show a note on
+      an app whose main job Android or your mobile network already does, for
+      example a flashlight app or a caller ID app. To choose the right note for
+      caller ID apps, PrivacyBrew reads the country code of your SIM card from
+      Android (without a SIM: the mobile network's country, else your phone's
+      region setting). In India, the mobile network shows the caller's name, so
+      the note says you may not need the app; elsewhere it explains the risks.
+      Reading the country code needs no permission. PrivacyBrew does not store
+      it and never transmits it.</p>
       <p>PrivacyBrew does not request INTERNET, location, camera,
       microphone, contacts, storage, or anything else. There was no
       legitimate use for any of them, so we didn't ask.</p>
@@ -139,6 +148,7 @@
             <li>UI preferences: theme, text size, and whether you've dismissed the intro or tab tour</li>
             <li>Privacy quiz state: whether you took or skipped the first quiz, the date of the last quiz, the dates you last answered the Usage access and Deep Tracker Scan pop-ups, whether the weekly quiz is on, the date each question was last asked (so it does not come back for 6 weeks), and for some phone questions the last value, so a later quiz can show "Last time / Now" (a number of apps, the screen timeout, the security update age in months, or whether a setting was on). No app names, no screen time, and no answers or scores are kept</li>
             <li>Access notices you've dismissed, so a reviewed item doesn't keep reappearing (Settings → Dismissed Access)</li>
+            <li>Apps you chose to keep after a "You may not need this app" note (their package names), so the note stays hidden (Settings → Apps you chose to keep shows the notes again)</li>
             <li>A snapshot of each app's last-seen permissions, used only to flag what's new since your last visit</li>
             <li>Up to 90 days of daily tracker/sensitive-permission totals, used only for the Home screen trend line</li>
             <li>If you tell PrivacyBrew you've deleted or reset your Android Advertising ID (Opt-Out): which one you chose and the self-reported date, just so PrivacyBrew can show your status and, after a reset, suggest deleting it. Deleting or resetting always happens in Android's own system Settings, never inside PrivacyBrew. PrivacyBrew never reads your advertising ID; it only shows when another app declares the permission that lets it read the ID</li>
