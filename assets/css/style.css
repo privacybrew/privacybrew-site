@@ -1055,6 +1055,11 @@ section { padding: 88px 0; }
     z-index: 70;
     border-bottom: 1px solid var(--border);
     box-shadow: 0 16px 32px rgba(0, 0, 0, 0.4);
+    /* A phone in landscape is short: the menu scrolls, so every link can be reached. */
+    max-height: calc(100vh - 80px);
+    max-height: calc(100dvh - 80px);
+    overflow-y: auto;
+    overscroll-behavior: contain;
   }
   .nav-links.open a {
     padding: 14px 8px;
@@ -1162,6 +1167,11 @@ section { padding: 88px 0; }
 .feedback-status p + p { margin-top: 10px; }
 .feedback-status .btn { margin: 0 6px; padding: 6px 14px; font: 600 0.9rem var(--font-body); background: transparent; color: var(--text); border: 1px solid var(--accent-dim); border-radius: var(--radius-sm); cursor: pointer; }
 .feedback-status .btn:hover { border-color: var(--accent); }
+.feedback-status[hidden] { display: none; }
+.feedback-status:focus { outline: none; }
+.feedback-gate { border-style: solid; color: var(--text); }
+.feedback-gate .btn { margin: 6px 0 0; padding: 12px 22px; font-size: 1rem; background: var(--cta); color: var(--bg); border: 0; }
+.feedback-gate .btn:hover { background: var(--cta-hover); border: 0; }
 
 .ext-gallery { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; margin: 0 0 40px; }
 .ext-gallery figure { margin: 0; text-align: center; }
@@ -1194,16 +1204,6 @@ section { padding: 88px 0; }
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05), 0 18px 40px -28px rgba(0, 0, 0, 0.8);
 }
 .glass { border: 1px solid rgba(185, 138, 242, 0.24); border-radius: var(--radius-lg); }
-
-/* Reading progress, added to the sticky nav by main.js. */
-.nav-progress { position: absolute; left: 0; right: 0; bottom: -1px; height: 2px; pointer-events: none; }
-.nav-progress span {
-  display: block;
-  height: 100%;
-  background: linear-gradient(90deg, var(--accent), var(--accent-2));
-  transform: scaleX(0);
-  transform-origin: 0 50%;
-}
 
 /* Staggered rise for grids of reveal cards. */
 .tools-grid .reveal:nth-child(2), .steps .reveal:nth-child(2) { transition-delay: 0.08s; }
@@ -1469,7 +1469,6 @@ section { padding: 88px 0; }
 
 @media print {
   .js-dg .dg .part, .js-dg .dg.in .part { opacity: 1; animation: none; }
-  .nav-progress { display: none; }
 }
 
 /* ---------- Reduced motion: no loops, no drift, no rise ---------- */
@@ -1799,6 +1798,17 @@ section { padding: 88px 0; }
 /* ===== Learn pages (built by tools/build_learn_pages.py in the app repo) ===== */
 .learn .learn-hook { font-size: 20px; line-height: 1.5; color: var(--text); margin: 8px 0 24px; }
 .learn .learn-sowhat { border-left: 3px solid var(--warn); padding: 12px 16px; background: var(--panel); border-radius: 0 8px 8px 0; color: var(--text); }
+.learn .learn-words { margin: 22px 0 8px; padding: 16px 20px 18px; background: var(--panel); border: 1px solid var(--border); border-left: 3px solid var(--accent-2); border-radius: 0 12px 12px 0; }
+.learn .learn-words h2 { margin: 0 0 10px; font-size: 13px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--accent-2); }
+.learn .learn-words dl { margin: 0; display: grid; grid-template-columns: minmax(7.5em, max-content) 1fr; gap: 10px 18px; }
+.learn .learn-words dl > div { display: contents; }
+.learn .learn-words dt { font: 600 16px/1.45 var(--font-display); color: var(--text); }
+.learn .learn-words dd { margin: 0; font-size: 16px; line-height: 1.45; color: var(--text-dim); }
+@media (max-width: 560px) {
+  .learn .learn-words dl { grid-template-columns: 1fr; gap: 0; }
+  .learn .learn-words dd { margin: 2px 0 10px; }
+  .learn .learn-words dl > div:last-child dd { margin-bottom: 0; }
+}
 .learn h2 { margin-top: 32px; }
 .learn-tool { margin: 44px 0 8px; padding: 22px 24px; background: var(--panel); border: 1px solid var(--border); border-radius: 12px; }
 .learn-tool h2 { margin: 0 0 6px; }
@@ -1806,11 +1816,6 @@ section { padding: 88px 0; }
 .learn-sources { margin-top: 36px; padding-top: 16px; border-top: 1px solid var(--border); }
 .learn-sources h2 { margin-top: 0; font-size: 18px; }
 .learn-sources li, .learn-credit { font-size: 15px; color: var(--text-dim); }
-.learn .learn-list { list-style: none; padding: 0; margin: 12px 0 0; border-top: 1px solid var(--border); }
-.learn .learn-list li { padding: 18px 0; border-bottom: 1px solid var(--border); margin: 0; }
-.learn-list a { display: block; font: 700 20px/1.3 var(--font-display); color: var(--text); text-decoration: none; }
-.learn-list a:hover { color: var(--accent); }
-.learn-list span { display: block; margin-top: 6px; color: var(--text-dim); font-size: 16px; }
 .learn-more { margin-top: 28px; color: var(--text-dim); }
 
 /* Learn diagrams: step-by-step stories (tools/learn_stories.py in the app repo) */
@@ -1871,3 +1876,163 @@ section { padding: 88px 0; }
   .k-pic, .k-body { grid-column: 2; }
   .k-cols { grid-template-columns: 1fr; }
 }
+
+/* ===== Learn index: Start here deck and themed rows (built by tools/build_learn_pages.py) ===== */
+.legal.learn-index { overflow-x: clip; }
+.legal.learn-index .wrap { max-width: var(--max); }
+.learn-index h2 { border-bottom: 0; padding-bottom: 0; }
+.legal.learn-index h1 { font-family: var(--font-display); font-size: clamp(2rem, 5vw, 3.2rem); margin: 0 0 12px; letter-spacing: -0.02em; }
+.learn-index .learn-hook { color: var(--text-dim); font-size: 1.1rem; max-width: 40em; margin: 0 0 8px; }
+.learn-index .learn-more { color: var(--text-faint); margin-top: 48px; }
+
+
+/* Group colours */
+.g-web { --g: #8fb4e8; }
+.g-apps { --g: #b98af2; }
+.g-phone { --g: #8dbfa0; }
+.g-scams { --g: #e3896f; }
+.g-home { --g: #d4af6a; }
+.g-habits { --g: #e89ac4; }
+
+/* ---------- The play card ---------- */
+.pc {
+  position: relative; display: flex; flex-direction: column; gap: 10px; box-sizing: border-box;
+  padding: 24px 22px 18px; border-radius: 20px; text-decoration: none; color: var(--text);
+  background:
+    radial-gradient(120% 70% at 50% 0%, color-mix(in srgb, var(--g) 26%, transparent) 0%, transparent 70%),
+    linear-gradient(170deg, var(--panel-2) 0%, var(--panel) 50%, var(--bg-2) 100%);
+  border: 1px solid color-mix(in srgb, var(--g) 38%, transparent);
+  box-shadow: 0 18px 40px -18px rgba(5, 0, 20, 0.8), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+  overflow: hidden;
+}
+.pc::before { /* inner frame, like a playing card */
+  content: ""; position: absolute; inset: 7px; border-radius: 14px; pointer-events: none;
+  border: 1px solid color-mix(in srgb, var(--g) 16%, transparent);
+}
+.pc-corner { position: absolute; width: 18px; height: 18px; fill: var(--g); opacity: 0.7; }
+.pc-tl { top: 14px; left: 14px; }
+.pc-br { bottom: 14px; right: 14px; transform: rotate(180deg); }
+.pc-ic-xs { width: 18px; height: 18px; display: block; }
+.pc-group { align-self: center; font-size: 0.72rem; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--g); }
+.pc-icon {
+  align-self: center; width: 76px; height: 76px; border-radius: 50%; display: grid; place-items: center; margin: 6px 0 4px;
+  background: color-mix(in srgb, var(--g) 16%, transparent);
+  box-shadow: 0 0 0 8px color-mix(in srgb, var(--g) 6%, transparent);
+}
+.pc-ic { width: 38px; height: 38px; fill: var(--g); display: block; }
+.pc-title { font-family: var(--font-display); font-weight: 600; font-size: 1.22rem; line-height: 1.25; text-align: center; text-wrap: balance; }
+.pc-hook { color: var(--text-dim); font-size: 0.93rem; line-height: 1.45; text-align: center;
+  display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+.pc-foot { margin-top: auto; display: flex; justify-content: space-between; align-items: center; gap: 8px;
+  font-size: 0.8rem; color: var(--text-faint); padding: 10px 26px 0 4px; border-top: 1px solid rgba(255, 255, 255, 0.07); }
+.pc-go { color: var(--accent-text); font-weight: 600; }
+.pc-go::after { content: " \2192"; }
+.pc, .pc:hover, .pc:focus { text-decoration: none; }
+.pc:focus-visible { outline: 3px solid var(--g); outline-offset: 4px; }
+
+/* ---------- A: the circular deck ---------- */
+.learn-index section { padding: 0; }
+.deck { margin: 40px 0 24px; }
+.deck-head h2, .shelves-title { font-family: var(--font-display); font-size: 1.5rem; margin: 0 0 4px; }
+.deck-head p { color: var(--text-faint); margin: 0; font-size: 0.95rem; }
+/* Without the script: a plain sideways row. */
+.deck-stage { display: flex; gap: 16px; overflow-x: auto; scroll-snap-type: x mandatory; padding: 24px 4px; }
+.deck-stage .pc { flex: 0 0 270px; min-height: 380px; scroll-snap-align: center; }
+.deck-ctrl { display: none; }
+
+.deck.on .deck-stage {
+  display: block; position: relative; overflow: visible; height: 420px; padding: 0;
+  perspective: 1400px; touch-action: pan-y; user-select: none; -webkit-user-select: none; cursor: grab;
+}
+.deck.on .deck-stage.dragging { cursor: grabbing; }
+.deck.on .deck-stage .pc { min-height: 0;
+  position: absolute; left: 50%; top: 50%; width: 280px; height: 372px; margin: -186px 0 0 -140px;
+  will-change: transform;
+}
+.deck.on .deck-stage .pc::after { /* dims the cards away from the front */
+  content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none;
+  background: #12062a; opacity: var(--dim, 0);
+}
+.deck.on .pc img, .deck.on .pc svg { -webkit-user-drag: none; }
+.deck.on .pc.is-front { border-color: color-mix(in srgb, var(--g) 70%, transparent);
+  box-shadow: 0 30px 60px -20px rgba(5, 0, 20, 0.9), 0 0 0 1px color-mix(in srgb, var(--g) 30%, transparent), 0 0 50px -10px color-mix(in srgb, var(--g) 45%, transparent); }
+.deck.on .deck-ctrl { display: flex; justify-content: center; align-items: center; gap: 18px; margin-top: 8px; }
+.deck-count { font-variant-numeric: tabular-nums; color: var(--text-dim); min-width: 6em; text-align: center; font-size: 0.95rem; }
+.deck-btn {
+  width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; cursor: pointer;
+  background: var(--panel); border: 1px solid var(--border); color: var(--text);
+  transition: background 0.15s ease, border-color 0.15s ease, opacity 0.15s ease;
+}
+.deck-btn svg { width: 22px; height: 22px; fill: currentColor; }
+.deck-btn:hover { background: var(--panel-2); border-color: var(--accent-dim); }
+.deck-btn:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+.deck-btn:disabled { opacity: 0.35; cursor: default; }
+
+/* ---------- B: themed rows ---------- */
+.shelves-title { margin-top: 64px; }
+.shelf-row .pc-group { display: none; }
+.nw { white-space: nowrap; }
+.deck.on .pc-title { font-size: 1.3rem; }
+.deck.on .pc-hook { font-size: 0.98rem; -webkit-line-clamp: 4; }
+.shelf { margin-top: 28px; }
+.shelf-head { display: flex; align-items: center; gap: 12px; margin-bottom: 4px; }
+.shelf-head h2 { font-family: var(--font-display); font-size: 1.2rem; margin: 0; }
+.shelf-ic { width: 36px; height: 36px; border-radius: 10px; display: grid; place-items: center; background: color-mix(in srgb, var(--g) 16%, transparent); }
+.shelf-ic .pc-ic { width: 22px; height: 22px; }
+.shelf-n { color: var(--text-faint); font-size: 0.85rem; }
+.shelf-ctrl { margin-left: auto; display: flex; gap: 8px; }
+.shelf-ctrl .deck-btn { width: 38px; height: 38px; }
+.shelf-row {
+  display: flex; gap: 22px; overflow-x: auto; scroll-snap-type: x mandatory; overscroll-behavior-x: contain;
+  padding: 14px 4px 22px; scroll-padding: 0 4px; scrollbar-width: none;
+  -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 12px, #000 calc(100% - 40px), transparent);
+          mask-image: linear-gradient(90deg, transparent 0, #000 12px, #000 calc(100% - 40px), transparent);
+}
+.shelf-row::-webkit-scrollbar { display: none; }
+.shelf-row .pc { flex: 0 0 250px; min-height: 320px; scroll-snap-align: start; transition: transform 0.2s ease, border-color 0.2s ease; }
+.shelf-row .pc .pc-icon { width: 64px; height: 64px; }
+.shelf-row .pc .pc-ic { width: 32px; height: 32px; }
+.shelf-row .pc .pc-title { font-size: 1.08rem; }
+@media (hover: hover) and (pointer: fine) {
+  .shelf-row .pc:hover { transform: translateY(-4px); border-color: color-mix(in srgb, var(--g) 70%, transparent); }
+}
+
+@media (max-width: 700px) {
+  .deck.on .deck-stage { height: 380px; }
+  .deck.on .deck-stage .pc { width: 240px; height: 336px; margin: -168px 0 0 -120px; padding: 18px 18px 14px; }
+  .pc-icon { width: 62px; height: 62px; }
+  .pc-ic { width: 32px; height: 32px; }
+  .pc-title, .deck.on .pc-title { font-size: 1.1rem; }
+  .deck.on .pc-hook { font-size: 0.92rem; -webkit-line-clamp: 3; }
+  .shelf-ctrl { display: none; }
+  .shelf-row .pc { flex-basis: 72vw; max-width: 270px; min-height: 0; }
+  .shelf-row { margin: 0 -24px; padding-left: 24px; padding-right: 24px; scroll-padding: 0 24px;
+    -webkit-mask-image: none; mask-image: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .shelf-row .pc, .deck-btn { transition: none; }
+}
+.legal.learn-index .deck-head h2, .legal.learn-index .shelves-title { font-family: var(--font-display); font-size: 1.5rem; margin: 0 0 4px; }
+.legal.learn-index .shelves-title { margin-top: 64px; }
+.legal.learn-index .shelf-head h2 { font-family: var(--font-display); font-size: 1.2rem; margin: 0; }
+.shelf-row .pc-hook { display: block; -webkit-line-clamp: unset; overflow: visible; }
+/* Phones in landscape: short screens, so smaller cards that fit under the top bar. */
+@media (max-height: 520px) and (orientation: landscape) {
+  /* The screen is too short to keep the top bar fixed: it scrolls away with the page. */
+  .nav { position: relative; }
+  .deck { margin-top: 24px; }
+  .deck.on .deck-stage { height: 276px; }
+  .deck.on .deck-stage .pc { width: 220px; height: 254px; margin: -127px 0 0 -110px; padding: 14px 14px 10px; gap: 5px; }
+  .deck.on .pc-br { display: none; }
+  .deck.on .pc-foot { font-size: 0.74rem; white-space: nowrap; padding: 8px 4px 0; }
+  .deck.on .pc-icon { width: 50px; height: 50px; margin: 0; box-shadow: 0 0 0 6px color-mix(in srgb, var(--g) 6%, transparent); }
+  .deck.on .pc-ic { width: 26px; height: 26px; }
+  .deck.on .pc-title, .legal.learn-index .deck.on .pc-title { font-size: 1rem; }
+  .deck.on .pc-hook { font-size: 0.85rem; -webkit-line-clamp: 3; }
+  .deck.on .deck-ctrl { margin-top: 0; }
+  .shelf-row .pc { flex-basis: 236px; min-height: 0; }
+  .shelf-row .pc .pc-icon { width: 52px; height: 52px; }
+  .shelf-row .pc .pc-ic { width: 28px; height: 28px; }
+}
+/* Spinning rings and side cards must never make the page wider than the screen (phones in landscape). */
+main { overflow-x: clip; }

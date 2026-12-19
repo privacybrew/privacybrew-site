@@ -1,13 +1,19 @@
 // PrivacyBrew feedback page.
-// Passes only the details the extension user chose to share (v, browser)
-// to the embedded Tally form. Nothing else is read or sent.
+// The Tally form loads only after the visitor taps "Show the feedback form".
+// It passes where the feedback comes from (website, extension or app) and,
+// only if the extension user chose to share them, the version and browser.
+// Nothing else is read or sent.
 (() => {
   "use strict";
   const FORM_ID = "PdM2QV";
   const ALLOWED = ["v", "browser"];
+  const SOURCES = ["website", "extension", "app"];
 
   const incoming = new URLSearchParams(location.search);
   const params = new URLSearchParams({ hideTitle: "1", transparentBackground: "1", dynamicHeight: "1" });
+  // Where the feedback comes from. Only these three words are passed on.
+  const from = (incoming.get("from") || "").toLowerCase();
+  params.set("from", SOURCES.includes(from) ? from : "website");
   const shared = [];
   for (const key of ALLOWED) {
     const value = (incoming.get(key) || "").slice(0, 100);
@@ -49,9 +55,17 @@
     status.hidden = true;
     frame.classList.remove("waiting");
   }
+  // Nothing is fetched from Tally until the visitor asks for the form.
+  let started = false;
+  document.getElementById("feedback-load").addEventListener("click", () => {
+    started = true;
+    document.getElementById("feedback-gate").hidden = true;
+    status.hidden = false;
+    loadForm();
+    status.focus();
+  });
   document.getElementById("feedback-retry").addEventListener("click", loadForm);
-  window.addEventListener("online", () => { if (!formReady) loadForm(); });
-  loadForm();
+  window.addEventListener("online", () => { if (started && !formReady) loadForm(); });
 
   const labels = { v: "Extension version", browser: "Browser" };
   const box = document.getElementById("feedback-shared");

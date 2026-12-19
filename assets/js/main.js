@@ -3,6 +3,91 @@
 // mobile nav. No frameworks, no analytics, nothing phoning home. Same
 // spirit as the app itself.
 
+// Smooth wheel scrolling, desktop only. A mouse wheel or laptop trackpad
+// moves the page in steps; this turns them into one continuous glide. Each
+// frame the page moves a fixed share of the distance that is left, based on
+// the real time between frames (the way the Lenis library does it, without
+// adding a library). A stream of small trackpad events therefore gives one
+// smooth motion, and a single wheel step settles in about 1.1 s.
+// Touch screens, keyboards, scrollbars and links keep the browser's own
+// scrolling. Off when the user asks for reduced motion.
+(() => {
+  const reduce = window.matchMedia("(prefers-reduced-motion: reduce)");
+  const finePointer = window.matchMedia("(hover: hover) and (pointer: fine)");
+  if (!finePointer.matches || !("requestAnimationFrame" in window)) return;
+
+  // 0.1 of the remaining distance per 60 Hz frame, at any frame rate.
+  const TAU = 158;
+  const root = document.scrollingElement || document.documentElement;
+  let target = window.scrollY;
+  let current = target;
+  let last = 0;
+  let frame = 0;
+  let selfScroll = false;
+
+  const maxScroll = () => root.scrollHeight - window.innerHeight;
+  const stop = () => {
+    if (frame) cancelAnimationFrame(frame);
+    frame = 0;
+    target = current = window.scrollY;
+  };
+
+  // True if the wheel is over something that scrolls by itself in that
+  // direction (a code box, a list, a text area): leave that to the browser.
+  // The cheap size check comes first, so most elements cost nothing.
+  const innerScroller = (el, dy) => {
+    for (; el && el !== document.body && el !== document.documentElement; el = el.parentElement) {
+      if (el.matches && el.matches("textarea, select, input, iframe, [data-native-scroll]")) return true;
+      if (el.scrollHeight > el.clientHeight + 1) {
+        const oy = getComputedStyle(el).overflowY;
+        if (oy === "auto" || oy === "scroll") {
+          const atTop = el.scrollTop <= 0;
+          const atEnd = el.scrollTop + el.clientHeight >= el.scrollHeight - 1;
+          if ((dy < 0 && !atTop) || (dy > 0 && !atEnd)) return true;
+        }
+      }
+    }
+    return false;
+  };
+
+  const step = (now) => {
+    const dt = last ? Math.min(64, now - last) : 16.7;
+    last = now;
+    current += (target - current) * (1 - Math.exp(-dt / TAU));
+    if (Math.abs(target - current) < 0.5) current = target;
+    selfScroll = true;
+    window.scrollTo({ top: current, behavior: "instant" });
+    frame = current === target ? 0 : requestAnimationFrame(step);
+  };
+
+  window.addEventListener("wheel", (e) => {
+    if (reduce.matches || e.defaultPrevented || e.ctrlKey || e.metaKey) return;
+    let dy = e.deltaY;
+    if (Math.abs(e.deltaX) > Math.abs(dy) || dy === 0) return;
+    if (e.deltaMode === 1) dy *= 16;
+    else if (e.deltaMode === 2) dy *= window.innerHeight;
+    if (innerScroller(e.target, dy)) return;
+    if (document.querySelector(".nav-links.open")) return;
+    e.preventDefault();
+    if (!frame) {
+      target = current = window.scrollY;
+      last = 0;
+      frame = requestAnimationFrame(step);
+    }
+    target = Math.max(0, Math.min(maxScroll(), target + dy));
+  }, { passive: false });
+
+  // Any other way of scrolling takes over at once.
+  window.addEventListener("scroll", () => {
+    if (selfScroll) { selfScroll = false; return; }
+    if (!frame) target = current = window.scrollY;
+  }, { passive: true });
+  ["mousedown", "keydown", "touchstart"].forEach((type) =>
+    window.addEventListener(type, () => { if (frame) stop(); }, { passive: true }));
+  document.addEventListener("click", (e) => { if (frame && e.target.closest && e.target.closest("a[href^='#']")) stop(); });
+  window.addEventListener("resize", () => { target = Math.min(target, maxScroll()); });
+})();
+
 // Lets the CSS hide diagram parts until they rise into view. Without JS
 // they simply stay visible.
 document.documentElement.classList.add("js-dg");
@@ -158,30 +243,6 @@ document.addEventListener("DOMContentLoaded", () => {
     ).observe(el);
   };
 
-  // Thin reading-progress bar under the sticky nav.
-  const nav = document.querySelector(".nav");
-  if (nav) {
-    const bar = document.createElement("div");
-    bar.className = "nav-progress";
-    bar.setAttribute("aria-hidden", "true");
-    const fill = document.createElement("span");
-    bar.appendChild(fill);
-    nav.appendChild(bar);
-    let queued = false;
-    const paint = () => {
-      queued = false;
-      const max = document.documentElement.scrollHeight - window.innerHeight;
-      const p = max > 0 ? Math.min(1, Math.max(0, window.scrollY / max)) : 0;
-      fill.style.transform = "scaleX(" + p.toFixed(4) + ")";
-    };
-    const queue = () => {
-      if (!queued) { queued = true; window.requestAnimationFrame(paint); }
-    };
-    window.addEventListener("scroll", queue, { passive: true });
-    window.addEventListener("resize", queue);
-    paint();
-  }
-
   // .in = parts rise (once). .live = loops run (only while on screen).
   document.querySelectorAll(".dg, [data-live]").forEach((el) => {
     watch(
@@ -299,3 +360,171 @@ document.addEventListener("DOMContentLoaded", () => {
     scan();
   });
 });
+
+// Learn index: the Start here deck and the themed rows. No libraries.
+(() => {
+  const reduce = window.matchMedia("(prefers-reduced-motion: reduce)");
+
+  // ---------- A: circular deck ----------
+  document.querySelectorAll(".deck").forEach((deck) => {
+    const stage = deck.querySelector(".deck-stage");
+    const cards = [...stage.querySelectorAll(".pc")];
+    const count = deck.querySelector(".deck-count");
+    const n = cards.length;
+    if (n < 2) return;
+    deck.classList.add("on");
+    cards.forEach((c) => c.setAttribute("draggable", "false"));
+
+    const STEP = n > 10 ? 22 : 27;           // degrees between cards on the ring
+    const RAD = Math.PI / 180;
+    const TAU = 110;                          // glide time constant, ms
+    let R = 0, PX = 1, pos = 0, target = 0, frame = 0, last = 0, front = -1;
+
+    const measure = () => {
+      const w = cards[0].offsetWidth || 280;
+      R = (w * 1.04) / Math.sin(STEP * RAD);   // side cards sit just clear of the front card
+      PX = R * Math.sin(STEP * RAD);          // pixels of drag per card
+    };
+    const wrap = (d) => { d = ((d % n) + n) % n; return d > n / 2 ? d - n : d; };
+
+    const render = () => {
+      for (let i = 0; i < n; i++) {
+        const d = wrap(i - pos), a = Math.abs(d), th = d * STEP;
+        const x = R * Math.sin(th * RAD), z = R * (Math.cos(Math.min(90, Math.abs(th)) * RAD) - 1);
+        const c = cards[i];
+        c.style.transform = `translate3d(${x.toFixed(1)}px,0,${z.toFixed(1)}px) rotateY(${th.toFixed(2)}deg)`;
+        c.style.zIndex = String(1000 - Math.round(a * 10));
+        const op = Math.max(0, Math.min(1, 3.3 - a));
+        c.style.opacity = op.toFixed(3);
+        c.style.pointerEvents = op < 0.5 ? "none" : "";
+        c.style.setProperty("--dim", Math.min(0.8, a * 0.42).toFixed(3));
+      }
+      const f = ((Math.round(pos) % n) + n) % n;
+      if (f !== front) {
+        if (front >= 0) cards[front].classList.remove("is-front");
+        cards[f].classList.add("is-front");
+        front = f;
+        count.textContent = `${f + 1} of ${n}`;
+      }
+    };
+    const tick = (now) => {
+      const dt = last ? Math.min(64, now - last) : 16.7; last = now;
+      pos += (target - pos) * (1 - Math.exp(-dt / TAU));
+      if (Math.abs(target - pos) < 0.0015) pos = target;
+      render();
+      frame = pos === target ? 0 : requestAnimationFrame(tick);
+    };
+    const kick = () => {
+      if (reduce.matches) { pos = target; render(); return; }
+      if (!frame) { last = 0; frame = requestAnimationFrame(tick); }
+    };
+    const go = (step) => { target = Math.round(target) + step; kick(); };
+    const goTo = (i) => { target = Math.round(target + wrap(i - target)); kick(); };
+
+    deck.querySelector(".deck-prev").addEventListener("click", () => go(-1));
+    deck.querySelector(".deck-next").addEventListener("click", () => go(1));
+    deck.addEventListener("keydown", (e) => {
+      if (e.key !== "ArrowLeft" && e.key !== "ArrowRight") return;
+      e.preventDefault();
+      go(e.key === "ArrowRight" ? 1 : -1);
+      if (stage.contains(document.activeElement)) cards[((Math.round(target) % n) + n) % n].focus({ preventScroll: true });
+    });
+    // Tab to a card: bring it to the front.
+    stage.addEventListener("focusin", (e) => {
+      const i = cards.indexOf(e.target.closest(".pc"));
+      if (i >= 0 && i !== ((Math.round(target) % n) + n) % n) goTo(i);
+    });
+
+    // Drag with mouse, pen or finger. Up and down still scroll the page.
+    let down = null, dragging = false, moved = false, samples = [];
+    stage.addEventListener("pointerdown", (e) => {
+      if (e.button !== 0) return;
+      down = { x: e.clientX, y: e.clientY, pos0: pos, id: e.pointerId };
+      dragging = false; moved = false; samples = [];
+    });
+    stage.addEventListener("pointermove", (e) => {
+      if (!down || e.pointerId !== down.id) return;
+      // Mouse button already up (released outside the deck): this is a hover, not a drag.
+      if (e.pointerType === "mouse" && e.buttons === 0) { release(); return; }
+      const dx = e.clientX - down.x, dy = e.clientY - down.y;
+      if (!dragging) {
+        if (Math.abs(dx) < 6 || Math.abs(dx) < Math.abs(dy)) return;
+        dragging = moved = true;
+        stage.setPointerCapture(e.pointerId);
+        stage.classList.add("dragging");
+        if (frame) { cancelAnimationFrame(frame); frame = 0; }
+      }
+      pos = target = down.pos0 - dx / PX;
+      samples.push([e.timeStamp, pos]); if (samples.length > 6) samples.shift();
+      render();
+    });
+    const release = (e) => {
+      if (!down || (e && e.pointerId !== undefined && e.pointerId !== down.id)) return;
+      const from = Math.round(down.pos0);
+      down = null;
+      if (!dragging) return;
+      dragging = false;
+      stage.classList.remove("dragging");
+      let v = 0;
+      if (samples.length > 1) {
+        const [t0, p0] = samples[0], [t1, p1] = samples[samples.length - 1];
+        if (t1 > t0) v = (p1 - p0) / (t1 - t0);          // cards per ms
+      }
+      target = Math.round(pos + Math.max(-3, Math.min(3, v * 220)));
+      // A flick turns one card. A longer drag can turn more, as far as the finger went.
+      const reach = Math.max(1, Math.round(Math.abs(pos - from)));
+      target = Math.max(from - reach, Math.min(from + reach, target));
+      kick();
+    };
+    // Chrome-based browsers on phones (Chrome, Brave, Samsung Internet) can cancel a fast side
+    // swipe that starts on a card. Once the swipe is ours, tell the browser so. Up and down still scroll.
+    stage.addEventListener("touchmove", (e) => { if (dragging && e.cancelable) e.preventDefault(); }, { passive: false });
+    window.addEventListener("pointerup", release);
+    window.addEventListener("pointercancel", release);
+    window.addEventListener("blur", () => release());
+    // A drag is not a tap. A tap on a side card brings it to the front.
+    stage.addEventListener("click", (e) => {
+      const c = e.target.closest(".pc");
+      if (!c) return;
+      if (moved) { e.preventDefault(); moved = false; return; }
+      const i = cards.indexOf(c);
+      if (i !== front) { e.preventDefault(); goTo(i); }
+    });
+
+    // Sideways trackpad swipe or Shift + wheel turns the deck.
+    let snap = 0;
+    stage.addEventListener("wheel", (e) => {
+      const dx = Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : (e.shiftKey ? e.deltaY : 0);
+      if (!dx) return;
+      e.preventDefault();
+      target += (e.deltaMode === 1 ? dx * 16 : dx) / (PX * 1.4);
+      kick();
+      clearTimeout(snap);
+      snap = setTimeout(() => { target = Math.round(target); kick(); }, 140);
+    }, { passive: false });
+
+    window.addEventListener("resize", () => { measure(); render(); });
+    measure(); render();
+  });
+
+  // ---------- B: themed rows ----------
+  document.querySelectorAll(".shelf").forEach((shelf) => {
+    const row = shelf.querySelector(".shelf-row");
+    const prev = shelf.querySelector(".shelf-prev"), next = shelf.querySelector(".shelf-next");
+    const sync = () => {
+      prev.disabled = row.scrollLeft < 4;
+      next.disabled = row.scrollLeft + row.clientWidth > row.scrollWidth - 4;
+    };
+    const by = (dir) => {
+      const card = row.querySelector(".pc");
+      const stepPx = card ? card.offsetWidth + 16 : row.clientWidth * 0.8;
+      const k = Math.max(1, Math.floor(row.clientWidth / stepPx));
+      row.scrollBy({ left: dir * k * stepPx, behavior: reduce.matches ? "auto" : "smooth" });
+    };
+    prev.addEventListener("click", () => by(-1));
+    next.addEventListener("click", () => by(1));
+    row.addEventListener("scroll", sync, { passive: true });
+    window.addEventListener("resize", sync);
+    sync();
+  });
+})();

@@ -1385,12 +1385,12 @@
     },
     {
       "name": "Cuebiq",
-      "category": "analytics",
+      "category": "location",
       "package_prefix": "com.cuebiq.cuebiqsdk.model.Collector"
     },
     {
       "name": "Cuebiq",
-      "category": "analytics",
+      "category": "location",
       "package_prefix": "com.cuebiq.cuebiqsdk.receiver.CoverageReceiver"
     },
     {
@@ -1680,7 +1680,7 @@
     },
     {
       "name": "Herow",
-      "category": "analytics",
+      "category": "location",
       "package_prefix": "com.connecthings.herow"
     },
     {
@@ -1700,7 +1700,7 @@
     },
     {
       "name": "Huq Sourcekit",
-      "category": "analytics",
+      "category": "location",
       "package_prefix": "io.huq.sourcekit"
     },
     {
@@ -2055,7 +2055,7 @@
     },
     {
       "name": "Ogury Presage",
-      "category": "analytics",
+      "category": "advertising",
       "package_prefix": "io.presage"
     },
     {
@@ -2085,12 +2085,12 @@
     },
     {
       "name": "OpenLocate",
-      "category": "analytics",
+      "category": "location",
       "package_prefix": "com.openlocate"
     },
     {
       "name": "OpenLocate",
-      "category": "analytics",
+      "category": "location",
       "package_prefix": "com.safegraph"
     },
     {
@@ -2150,22 +2150,22 @@
     },
     {
       "name": "Pilgrim by Foursquare",
-      "category": "analytics",
+      "category": "location",
       "package_prefix": "com.foursquare.pilgrim"
     },
     {
       "name": "Pilgrim by Foursquare",
-      "category": "analytics",
+      "category": "location",
       "package_prefix": "com.foursquare.pilgrimsdk.android"
     },
     {
       "name": "Placed",
-      "category": "analytics",
+      "category": "location",
       "package_prefix": "com.placed.client"
     },
     {
       "name": "Placer",
-      "category": "analytics",
+      "category": "location",
       "package_prefix": "com.placer.client.Placer"
     },
     {
@@ -2225,7 +2225,7 @@
     },
     {
       "name": "Radar",
-      "category": "analytics",
+      "category": "location",
       "package_prefix": "io.radar.sdk.Radar"
     },
     {
@@ -2485,12 +2485,12 @@
     },
     {
       "name": "Teemo",
-      "category": "analytics",
+      "category": "location",
       "package_prefix": "com.databerries"
     },
     {
       "name": "Teemo",
-      "category": "analytics",
+      "category": "location",
       "package_prefix": "com.geolocstation"
     },
     {
@@ -2565,7 +2565,7 @@
     },
     {
       "name": "Tutela",
-      "category": "analytics",
+      "category": "location",
       "package_prefix": "com.tutelatechnologies.sdk"
     },
     {
@@ -2695,17 +2695,17 @@
     },
     {
       "name": "X-Mode",
-      "category": "analytics",
+      "category": "location",
       "package_prefix": "io.mysdk"
     },
     {
       "name": "X-Mode",
-      "category": "analytics",
+      "category": "location",
       "package_prefix": "io.xmode.BcnConfig"
     },
     {
       "name": "X-Mode",
-      "category": "analytics",
+      "category": "location",
       "package_prefix": "io.xmode.locationsdk"
     },
     {

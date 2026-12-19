@@ -11,7 +11,7 @@
 <meta name="description" content="Send feedback about PrivacyBrew.">
 <link rel="icon" type="image/png" href="assets/img/favicon-32.png">
 <link rel="apple-touch-icon" href="assets/img/favicon-180.png">
-<link rel="stylesheet" href="assets/css/style.css?v=20261218c">
+<link rel="stylesheet" href="assets/css/style.css?v=20261218o">
 <title>Feedback | PrivacyBrew</title>
 </head>
 <body>
@@ -53,7 +53,11 @@
         <div class="feedback-shared-list"></div>
       </div>
 
-      <div id="feedback-status" class="feedback-status" role="status">
+      <div id="feedback-gate" class="feedback-status feedback-gate">
+        <p>The form comes from Tally. It loads only when you tap the button, so Tally gets nothing from you before then.</p>
+        <p><button type="button" id="feedback-load" class="btn btn-primary">Show the feedback form</button></p>
+      </div>
+      <div id="feedback-status" class="feedback-status" role="status" tabindex="-1" hidden>
         <p id="feedback-status-text">Loading the form. This takes a few seconds.</p>
         <p id="feedback-status-fix" hidden>Your connection or a content blocker can stop the form.
           <button type="button" id="feedback-retry" class="btn btn-ghost">Try again</button>
@@ -79,7 +83,7 @@
     </div>
   </footer>
 
-  <script src="assets/js/main.js?v=20261019a"></script>
-  <script src="assets/js/feedback.js?v=20261110a"></script>
+  <script src="assets/js/main.js?v=20261218f"></script>
+  <script src="assets/js/feedback.js?v=20261218a"></script>
 </body>
 </html>
