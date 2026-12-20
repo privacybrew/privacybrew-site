@@ -1809,6 +1809,17 @@ section { padding: 88px 0; }
   .learn .learn-words dd { margin: 2px 0 10px; }
   .learn .learn-words dl > div:last-child dd { margin-bottom: 0; }
 }
+/* Words to know as word buttons (main.js). Without JavaScript the box above shows. */
+.learn .learn-words.is-chips { padding: 0; background: none; border: 0; border-radius: 0; }
+.learn .learn-words.is-chips h2 { margin: 0 0 10px; padding: 0; border: 0; color: var(--text-dim); text-transform: none; letter-spacing: 0.02em; font-size: 14px; }
+.learn .lw-hint { font-weight: 500; }
+.lw-chips { display: flex; flex-wrap: wrap; gap: 10px; }
+.lw-chip { min-height: 44px; padding: 8px 16px; border: 1px solid var(--accent-dim); border-radius: 10px; background: transparent; color: var(--text); font: 600 16px/1.2 var(--font-display); cursor: pointer; -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
+.lw-chip[aria-expanded="true"] { background: var(--border); border-color: var(--border); }
+.lw-chip:focus-visible { outline: 2px solid var(--accent-2); outline-offset: 2px; }
+@media (hover: hover) { .lw-chip:hover { border-color: var(--accent); } }
+.learn .lw-meaning { margin: 12px 0 0; padding: 12px 16px; background: var(--panel); border-radius: 12px; font-size: 16px; line-height: 1.45; color: var(--text-dim); }
+.lw-meaning strong { color: var(--text); font-weight: 600; }
 .learn h2 { margin-top: 32px; }
 .learn-tool { margin: 44px 0 8px; padding: 22px 24px; background: var(--panel); border: 1px solid var(--border); border-radius: 12px; }
 .learn-tool h2 { margin: 0 0 6px; }

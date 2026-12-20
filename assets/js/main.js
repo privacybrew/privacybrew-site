@@ -528,3 +528,50 @@ document.addEventListener("DOMContentLoaded", () => {
     sync();
   });
 })();
+
+// Learn pages: "Words to know" as a row of word buttons, like the app.
+// Tap a word to see its meaning under the row; tap it again to close it.
+// One meaning shows at a time. Without JavaScript the full list of words
+// and meanings shows instead. Text is copied with textContent only.
+(() => {
+  document.querySelectorAll(".learn-words").forEach((box, n) => {
+    const list = box.querySelector("dl");
+    const items = list ? [...list.querySelectorAll(":scope > div")] : [];
+    const heading = box.querySelector("h2");
+    if (!items.length || !heading) return;
+    const row = document.createElement("div");
+    row.className = "lw-chips";
+    const panel = document.createElement("p");
+    panel.className = "lw-meaning";
+    panel.id = `lw-meaning-${n}`;
+    panel.hidden = true;
+    let open = null;
+    items.forEach((item) => {
+      const word = item.querySelector("dt").textContent;
+      const meaning = item.querySelector("dd").textContent;
+      const chip = document.createElement("button");
+      chip.type = "button";
+      chip.className = "lw-chip";
+      chip.textContent = word;
+      chip.setAttribute("aria-expanded", "false");
+      chip.setAttribute("aria-controls", panel.id);
+      chip.addEventListener("click", () => {
+        if (open) open.setAttribute("aria-expanded", "false");
+        if (open === chip) { open = null; panel.hidden = true; return; }
+        open = chip;
+        chip.setAttribute("aria-expanded", "true");
+        const strong = document.createElement("strong");
+        strong.textContent = word;
+        panel.replaceChildren(strong, `: ${meaning}`);
+        panel.hidden = false;
+      });
+      row.append(chip);
+    });
+    const hint = document.createElement("span");
+    hint.className = "lw-hint";
+    hint.textContent = ": tap a word to see what it means";
+    heading.append(hint);
+    list.replaceWith(row, panel);
+    box.classList.add("is-chips");
+  });
+})();
